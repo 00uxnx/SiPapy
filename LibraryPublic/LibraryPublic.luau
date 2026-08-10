@@ -7506,370 +7506,683 @@ function Library:CreateWindow(...)
 	end
 
 	function Window:AddTab(Name)
-    local Tab = {
-        Groupboxes = {},
-        Tabboxes = {},
-        DependencyGroupboxes = {},
-        WarningBox = {
-            Bottom = false,
-            IsNormal = false,
-            LockSize = false,
-            Visible = false,
-            Title = "WARNING",
-            Text = ""
-        },
-        OriginalName = Name,
-        Name = Name,
-        TableType = "Tab",
-        IsVisible = false,
-        _VisibilityListeners = {}
-    }
+        local Tab = {
+            Groupboxes = {};
+            Tabboxes = {};
+            DependencyGroupboxes = {};
+            WarningBox = {
+                Bottom = false,
+                IsNormal = false,
+                LockSize = false,
+                Visible = false,
+                Title = "WARNING",
+                Text = ""
+            };
+            OriginalName = Name; 
+            Name = Name;
+            TableType = "Tab";
+        }
 
-    function Tab:BindVisibilityChanged(fn)
-        table.insert(self._VisibilityListeners, fn)
-    end
+        local TabButtonWidth = Library:GetTextBounds(Tab.Name, Library.Font, 16)
 
-    function Tab:_FireVisibilityChanged()
-        for _, fn in ipairs(self._VisibilityListeners) do
-            task.spawn(fn, self.IsVisible)
+        local TabButton = Library:Create("Frame", {
+            BackgroundColor3 = Library.BackgroundColor;
+            BorderColor3 = Library.OutlineColor;
+            Size = UDim2.new(0, TabButtonWidth + 8 + 4, 0.85, 0);
+            ZIndex = 1;
+            Parent = TabArea;
+        })
+
+        Library:AddToRegistry(TabButton, {
+            BackgroundColor3 = "BackgroundColor";
+            BorderColor3 = "OutlineColor";
+        })
+
+        local TabButtonLabel = Library:CreateLabel({
+            Position = UDim2.new(0, 0, 0, 0);
+            Size = UDim2.new(1, 0, 1, -1);
+            Text = Tab.Name;
+            ZIndex = 1;
+            Parent = TabButton;
+        })
+
+        local Blocker = Library:Create("Frame", {
+            BackgroundColor3 = Library.MainColor;
+            BorderSizePixel = 0;
+            Position = UDim2.new(0, 0, 1, 0);
+            Size = UDim2.new(1, 0, 0, 1);
+            BackgroundTransparency = 1;
+            ZIndex = 3;
+            Parent = TabButton;
+        })
+
+        Library:AddToRegistry(Blocker, {
+            BackgroundColor3 = "MainColor";
+        })
+
+        local TabFrame = Library:Create("Frame", {
+            Name = "TabFrame",
+            BackgroundTransparency = 1;
+            Position = UDim2.new(0, 0, 0, 0);
+            Size = UDim2.new(1, 0, 1, 0);
+            Visible = false;
+            ZIndex = 2;
+            Parent = TabContainer;
+        })
+
+        local TopBarLabelStroke
+        local TopBarHighlight
+        local TopBar, TopBarInner, TopBarLabel, TopBarTextLabel, TopBarScrollingFrame
+do
+            TopBar = Library:Create("Frame", {
+                BackgroundColor3 = Library.BackgroundColor;
+                BorderColor3 = Color3.fromRGB(248, 51, 51);
+                BorderMode = Enum.BorderMode.Inset;
+                Position = UDim2.new(0, 7, 0, 7);
+                Size = UDim2.new(1, -13, 0, 0);
+                ZIndex = 2;
+                Parent = TabFrame;
+                Visible = false;
+            })
+
+            TopBarInner = Library:Create("Frame", {
+                BackgroundColor3 = Color3.fromRGB(117, 22, 17);
+                BorderColor3 = Color3.new();
+                -- BorderMode = Enum.BorderMode.Inset;
+                Size = UDim2.new(1, -2, 1, -2);
+                Position = UDim2.new(0, 1, 0, 1);
+                ZIndex = 4;
+                Parent = TopBar;
+            })
+
+            TopBarHighlight = Library:Create("Frame", {
+                BackgroundColor3 = Color3.fromRGB(255, 75, 75);
+                BorderSizePixel = 0;
+                Size = UDim2.new(1, 0, 0, 2);
+                ZIndex = 5;
+                Parent = TopBarInner;
+            })
+
+            TopBarScrollingFrame = Library:Create("ScrollingFrame", {
+                BackgroundTransparency = 1;
+                BorderSizePixel = 0;
+                Size = UDim2.new(1, -8, 1, 0);
+                CanvasSize = UDim2.new(0, 0, 0, 0);
+                AutomaticCanvasSize = Enum.AutomaticSize.Y;
+                ScrollBarThickness = 3;
+                ZIndex = 5;
+                Parent = TopBarInner;
+            })
+
+            TopBarLabel = Library:Create("TextLabel", {
+                BackgroundTransparency = 1;
+                Font = Library.Font;
+                TextStrokeTransparency = 0;
+                RichText = true;
+
+                Size = UDim2.new(1, 0, 0, 18);
+                Position = UDim2.new(0, 4, 0, 2);
+                TextSize = 14;
+                Text = "Text";
+                TextXAlignment = Enum.TextXAlignment.Left;
+                TextColor3 = Color3.fromRGB(255, 55, 55);
+                ZIndex = 5;
+                Parent = TopBarScrollingFrame;
+            })
+
+            TopBarLabelStroke = Library:ApplyTextStroke(TopBarLabel)
+            TopBarLabelStroke.Color = Color3.fromRGB(174, 3, 3)
+
+            TopBarTextLabel = Library:CreateLabel({
+                RichText = true;
+                Position = UDim2.new(0, 4, 0, 20);
+                Size = UDim2.new(1, 0, 0, 14);
+                TextSize = 14;
+                Text = "Text";
+                TextWrapped = true,
+                TextXAlignment = Enum.TextXAlignment.Left;
+                TextYAlignment = Enum.TextYAlignment.Top;
+                ZIndex = 5;
+                Parent = TopBarScrollingFrame;
+            })
+            
+            Library:Create("Frame", {
+                BackgroundTransparency = 1;
+                Size = UDim2.new(1, 0, 0, 5);
+                Visible = true;
+                ZIndex = 1;
+                Parent = TopBarInner;
+            })
         end
-    end
-
-    local TabButtonWidth = Library:GetTextBounds(Tab.Name, Library.Font, 16)
-
-    local TabButton = Library:Create("Frame", {
-        BackgroundColor3 = Library.BackgroundColor,
-        BorderColor3 = Library.OutlineColor,
-        Size = UDim2.new(0, TabButtonWidth + 12, 0.85, 0),
-        ZIndex = 1,
-        Parent = TabArea
-    })
-
-    Library:AddToRegistry(TabButton, {
-        BackgroundColor3 = "BackgroundColor",
-        BorderColor3 = "OutlineColor"
-    })
-
-    local TabButtonLabel = Library:CreateLabel({
-        Position = UDim2.new(0, 0, 0, 0),
-        Size = UDim2.new(1, 0, 1, -1),
-        Text = Tab.Name,
-        ZIndex = 1,
-        Parent = TabButton
-    })
-
-    local Blocker = Library:Create("Frame", {
-        BackgroundColor3 = Library.MainColor,
-        BorderSizePixel = 0,
-        Position = UDim2.new(0, 0, 1, 0),
-        Size = UDim2.new(1, 0, 0, 1),
-        BackgroundTransparency = 1,
-        ZIndex = 3,
-        Parent = TabButton
-    })
-
-    Library:AddToRegistry(Blocker, {
-        BackgroundColor3 = "MainColor"
-    })
-
-    local TabFrame = Library:Create("Frame", {
-        Name = "TabFrame",
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 0, 0, 0),
-        Size = UDim2.new(1, 0, 1, 0),
-        Visible = false,
-        ZIndex = 2,
-        Parent = TabContainer
-    })
-
-    local OverlayContainer = Library:Create("Frame", {
-        Name = "OverlayContainer",
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 0, 0, 0),
-        Size = UDim2.new(1, 0, 1, 0),
-        Visible = true,
-        ZIndex = 100,
-        Parent = TabFrame
-    })
-
-    local TopBarLabelStroke
-    local TopBarHighlight
-    local TopBar, TopBarInner, TopBarLabel, TopBarTextLabel, TopBarScrollingFrame
-
-    do
-        TopBar = Library:Create("Frame", {
-            BackgroundColor3 = Library.BackgroundColor,
-            BorderColor3 = Color3.fromRGB(248, 51, 51),
-            BorderMode = Enum.BorderMode.Inset,
-            Position = UDim2.new(0, 7, 0, 7),
-            Size = UDim2.new(1, -13, 0, 0),
-            ZIndex = 2,
-            Parent = TabFrame,
-            Visible = false
+        
+        local LeftSide = Library:Create("ScrollingFrame", {
+            BackgroundTransparency = 1;
+            BorderSizePixel = 0;
+            Position = UDim2.new(0, 7, 0, 7);
+            Size = UDim2.new(0.5, -10, 1, -14);
+            CanvasSize = UDim2.new(0, 0, 0, 0);
+            BottomImage = "";
+            TopImage = "";
+            ScrollBarThickness = 0;
+            ZIndex = 2;
+            Parent = TabFrame;
         })
 
-        TopBarInner = Library:Create("Frame", {
-            BackgroundColor3 = Color3.fromRGB(117, 22, 17),
-            BorderColor3 = Color3.new(),
-            Size = UDim2.new(1, -2, 1, -2),
-            Position = UDim2.new(0, 1, 0, 1),
-            ZIndex = 4,
-            Parent = TopBar
+        local RightSide = Library:Create("ScrollingFrame", {
+            BackgroundTransparency = 1;
+            BorderSizePixel = 0;
+            Position = UDim2.new(0.5, 5, 0, 7);
+            Size = UDim2.new(0.5, -10, 1, -14);
+            CanvasSize = UDim2.new(0, 0, 0, 0);
+            BottomImage = "";
+            TopImage = "";
+            ScrollBarThickness = 0;
+            ZIndex = 2;
+            Parent = TabFrame;
         })
 
-        TopBarHighlight = Library:Create("Frame", {
-            BackgroundColor3 = Color3.fromRGB(255, 75, 75),
-            BorderSizePixel = 0,
-            Size = UDim2.new(1, 0, 0, 2),
-            ZIndex = 5,
-            Parent = TopBarInner
+        Tab.LeftSideFrame = LeftSide
+        Tab.RightSideFrame = RightSide
+
+        Library:Create("UIListLayout", {
+            Padding = UDim.new(0, 8);
+            FillDirection = Enum.FillDirection.Vertical;
+            SortOrder = Enum.SortOrder.LayoutOrder;
+            HorizontalAlignment = Enum.HorizontalAlignment.Center;
+            Parent = LeftSide;
         })
 
-        TopBarScrollingFrame = Library:Create("ScrollingFrame", {
-            BackgroundTransparency = 1,
-            BorderSizePixel = 0,
-            Size = UDim2.new(1, -8, 1, 0),
-            CanvasSize = UDim2.new(0, 0, 0, 0),
-            AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            ScrollBarThickness = 3,
-            ZIndex = 5,
-            Parent = TopBarInner
+        Library:Create("UIListLayout", {
+            Padding = UDim.new(0, 8);
+            FillDirection = Enum.FillDirection.Vertical;
+            SortOrder = Enum.SortOrder.LayoutOrder;
+            HorizontalAlignment = Enum.HorizontalAlignment.Center;
+            Parent = RightSide;
         })
 
-        TopBarLabel = Library:Create("TextLabel", {
-            BackgroundTransparency = 1,
-            Font = Library.Font,
-            TextStrokeTransparency = 0,
-            RichText = true,
-            Size = UDim2.new(1, 0, 0, 18),
-            Position = UDim2.new(0, 4, 0, 2),
-            TextSize = 14,
-            Text = "Text",
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextColor3 = Color3.fromRGB(255, 55, 55),
-            ZIndex = 5,
-            Parent = TopBarScrollingFrame
-        })
+        if Library.IsMobile then
+            local SidesValues = {
+                ["Left"] = tick(),
+                ["Right"] = tick(),
+            }
 
-        TopBarLabelStroke = Library:ApplyTextStroke(TopBarLabel)
-        TopBarLabelStroke.Color = Color3.fromRGB(174, 3, 3)
+            LeftSide:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+                Library.CanDrag = false
 
-        TopBarTextLabel = Library:CreateLabel({
-            RichText = true,
-            Position = UDim2.new(0, 4, 0, 20),
-            Size = UDim2.new(1, 0, 0, 14),
-            TextSize = 14,
-            Text = "Text",
-            TextWrapped = true,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextYAlignment = Enum.TextYAlignment.Top,
-            ZIndex = 5,
-            Parent = TopBarScrollingFrame
-        })
+                local ChangeTick = tick()
+                SidesValues.Left = ChangeTick
+                task.wait(0.15)
 
-        Library:Create("Frame", {
-            BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 5),
-            Visible = true,
-            ZIndex = 1,
-            Parent = TopBarInner
-        })
-    end
+                if SidesValues.Left == ChangeTick then
+                    Library.CanDrag = true
+                end
+            end)
 
-    local LeftSide = Library:Create("ScrollingFrame", {
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        Position = UDim2.new(0, 7, 0, 7),
-        Size = UDim2.new(0.5, -10, 1, -14),
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        BottomImage = "",
-        TopImage = "",
-        ScrollBarThickness = 0,
-        ZIndex = 2,
-        Parent = TabFrame
-    })
+            RightSide:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+                Library.CanDrag = false
 
-    local RightSide = Library:Create("ScrollingFrame", {
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        Position = UDim2.new(0.5, 5, 0, 7),
-        Size = UDim2.new(0.5, -10, 1, -14),
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        BottomImage = "",
-        TopImage = "",
-        ScrollBarThickness = 0,
-        ZIndex = 2,
-        Parent = TabFrame
-    })
+                local ChangeTick = tick()
+                SidesValues.Right = ChangeTick
+                task.wait(0.15)
+                
+                if SidesValues.Right == ChangeTick then
+                    Library.CanDrag = true
+                end
+            end)
+        end
 
-    Tab.LeftSideFrame = LeftSide
-    Tab.RightSideFrame = RightSide
-    Tab.TabFrame = TabFrame
-    Tab.OverlayContainer = OverlayContainer
-    Tab.IsVisible = false
+        for _, Side in next, { LeftSide, RightSide } do
+            Side:WaitForChild("UIListLayout"):GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+                Side.CanvasSize = UDim2.fromOffset(0, Side.UIListLayout.AbsoluteContentSize.Y)
+            end)
+        end
 
-    Library:Create("UIListLayout", {
-        Padding = UDim.new(0, 8),
-        FillDirection = Enum.FillDirection.Vertical,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        HorizontalAlignment = Enum.HorizontalAlignment.Center,
-        Parent = LeftSide
-    })
+        function Tab:Resize()
+            if TopBar.Visible == true then
+                local MaximumSize = math.floor(TabFrame.AbsoluteSize.Y / 3.25)
+                local Size = 27 + select(2, Library:GetTextBounds(TopBarTextLabel.Text, Library.Font, 14, Vector2.new(TopBarTextLabel.AbsoluteSize.X, math.huge)))
 
-    Library:Create("UIListLayout", {
-        Padding = UDim.new(0, 8),
-        FillDirection = Enum.FillDirection.Vertical,
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        HorizontalAlignment = Enum.HorizontalAlignment.Center,
-        Parent = RightSide
-    })
+                if Tab.WarningBox.LockSize == true and Size >= MaximumSize then 
+                    Size = MaximumSize
+                end
 
-    for _, Side in next, { LeftSide, RightSide } do
-        Side:WaitForChild("UIListLayout"):GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-            Side.CanvasSize = UDim2.fromOffset(0, Side.UIListLayout.AbsoluteContentSize.Y)
-        end)
-    end
+                if Tab.WarningBox.Bottom == true then
+                    TopBar.Position = UDim2.new(0, 7, 1, -(Size + 7))
+                else
+                    TopBar.Position = UDim2.new(0, 7, 0, 7)
+                end
 
-    function Tab:Resize()
-        if TopBar.Visible == true then
-            local MaximumSize = math.floor(TabFrame.AbsoluteSize.Y / 3.25)
-            local Size = 27 + select(2, Library:GetTextBounds(TopBarTextLabel.Text, Library.Font, 14, Vector2.new(TopBarTextLabel.AbsoluteSize.X, math.huge)))
-
-            if Tab.WarningBox.LockSize == true and Size >= MaximumSize then
-                Size = MaximumSize
-            end
-
-            if Tab.WarningBox.Bottom == true then
-                TopBar.Position = UDim2.new(0, 7, 1, -(Size + 7))
-            else
-                TopBar.Position = UDim2.new(0, 7, 0, 7)
-            end
-
-            TopBar.Size = UDim2.new(1, -13, 0, Size)
-            Size = Size + 10
-
-            if TopBar.Position.Y.Offset > 0 then
-                LeftSide.Position = UDim2.new(0, 7, 0, 7 + Size)
-                LeftSide.Size = UDim2.new(0.5, -10, 1, -14 - Size)
-
-                RightSide.Position = UDim2.new(0.5, 5, 0, 7 + Size)
-                RightSide.Size = UDim2.new(0.5, -10, 1, -14 - Size)
+                TopBar.Size = UDim2.new(1, -13, 0, Size)
+                Size = Size + 10
+                
+                if TopBar.Position.Y.Offset > 0 then
+                    LeftSide.Position = UDim2.new(0, 7, 0, 7 + Size)
+                    LeftSide.Size = UDim2.new(0.5, -10, 1, -14 - Size)
+            
+                    RightSide.Position = UDim2.new(0.5, 5, 0, 7 + Size)
+                    RightSide.Size = UDim2.new(0.5, -10, 1, -14 - Size)
+                else
+                    LeftSide.Position = UDim2.new(0, 7, 0, 7)
+                    LeftSide.Size = UDim2.new(0.5, -10, 1, -14 - Size)
+            
+                    RightSide.Position = UDim2.new(0.5, 5, 0, 7)
+                    RightSide.Size = UDim2.new(0.5, -10, 1, -14 - Size)
+                end
             else
                 LeftSide.Position = UDim2.new(0, 7, 0, 7)
-                LeftSide.Size = UDim2.new(0.5, -10, 1, -14 - Size)
-
+                LeftSide.Size = UDim2.new(0.5, -10, 1, -14)
+        
                 RightSide.Position = UDim2.new(0.5, 5, 0, 7)
-                RightSide.Size = UDim2.new(0.5, -10, 1, -14 - Size)
+                RightSide.Size = UDim2.new(0.5, -10, 1, -14)
             end
-        else
-            LeftSide.Position = UDim2.new(0, 7, 0, 7)
-            LeftSide.Size = UDim2.new(0.5, -10, 1, -14)
-
-            RightSide.Position = UDim2.new(0.5, 5, 0, 7)
-            RightSide.Size = UDim2.new(0.5, -10, 1, -14)
         end
-    end
 
-    function Tab:UpdateWarningBox(Info)
-        if typeof(Info.Bottom) == "boolean" then Tab.WarningBox.Bottom = Info.Bottom end
-        if typeof(Info.IsNormal) == "boolean" then Tab.WarningBox.IsNormal = Info.IsNormal end
-        if typeof(Info.LockSize) == "boolean" then Tab.WarningBox.LockSize = Info.LockSize end
-        if typeof(Info.Visible) == "boolean" then Tab.WarningBox.Visible = Info.Visible end
-        if typeof(Info.Title) == "string" then Tab.WarningBox.Title = Info.Title end
-        if typeof(Info.Text) == "string" then Tab.WarningBox.Text = Info.Text end
+        function Tab:UpdateWarningBox(Info)
+            if typeof(Info.Bottom) == "boolean"     then Tab.WarningBox.Bottom      = Info.Bottom end
+            if typeof(Info.IsNormal) == "boolean"   then Tab.WarningBox.IsNormal      = Info.IsNormal end
+            if typeof(Info.LockSize) == "boolean"   then Tab.WarningBox.LockSize    = Info.LockSize end
+            if typeof(Info.Visible) == "boolean"    then Tab.WarningBox.Visible     = Info.Visible end
+            if typeof(Info.Title) == "string"       then Tab.WarningBox.Title       = Info.Title end
+            if typeof(Info.Text) == "string"        then Tab.WarningBox.Text        = Info.Text end
 
-        TopBar.Visible = Tab.WarningBox.Visible
-        TopBarLabel.Text = Tab.WarningBox.Title
-        TopBarTextLabel.Text = Tab.WarningBox.Text
+            TopBar.Visible = Tab.WarningBox.Visible
+            TopBarLabel.Text = Tab.WarningBox.Title
+            TopBarTextLabel.Text = Tab.WarningBox.Text
+            if TopBar.Visible then Tab:Resize()
+end
 
-        if TopBar.Visible then
+            TopBar.BorderColor3 = Tab.WarningBox.IsNormal == true and Color3.fromRGB(27, 42, 53) or Color3.fromRGB(248, 51, 51)
+            TopBarInner.BorderColor3 = Tab.WarningBox.IsNormal == true and Library.OutlineColor or Color3.fromRGB(0, 0, 0)
+            TopBarInner.BackgroundColor3 = Tab.WarningBox.IsNormal == true and Library.BackgroundColor or Color3.fromRGB(117, 22, 17)
+            TopBarHighlight.BackgroundColor3 = Tab.WarningBox.IsNormal == true and Library.AccentColor or Color3.fromRGB(255, 75, 75)
+             
+            TopBarLabel.TextColor3 = Tab.WarningBox.IsNormal == true and Library.FontColor or Color3.fromRGB(255, 55, 55)
+            TopBarLabelStroke.Color = Tab.WarningBox.IsNormal == true and Library.Black or Color3.fromRGB(174, 3, 3)
+
+            if not Library.RegistryMap[TopBarInner] then Library:AddToRegistry(TopBarInner, {}) end
+            if not Library.RegistryMap[TopBarHighlight] then Library:AddToRegistry(TopBarHighlight, {}) end
+            if not Library.RegistryMap[TopBarLabel] then Library:AddToRegistry(TopBarLabel, {}) end
+            if not Library.RegistryMap[TopBarLabelStroke] then Library:AddToRegistry(TopBarLabelStroke, {}) end
+
+            Library.RegistryMap[TopBarInner].Properties.BorderColor3 = Tab.WarningBox.IsNormal == true and "OutlineColor" or nil
+            Library.RegistryMap[TopBarInner].Properties.BackgroundColor3 = Tab.WarningBox.IsNormal == true and "BackgroundColor" or nil
+            Library.RegistryMap[TopBarHighlight].Properties.BackgroundColor3 = Tab.WarningBox.IsNormal == true and "AccentColor" or nil
+
+            Library.RegistryMap[TopBarLabel].Properties.TextColor3 = Tab.WarningBox.IsNormal == true and "FontColor" or nil
+            Library.RegistryMap[TopBarLabelStroke].Properties.Color = Tab.WarningBox.IsNormal == true and "Black" or nil
+        end
+
+        function Tab:ShowTab()
+            Library.ActiveTab = Name
+            for _, Tab in next, Window.Tabs do
+                Tab:HideTab()
+            end
+
+            Blocker.BackgroundTransparency = 0
+            TabButton.BackgroundColor3 = Library.MainColor
+            Library.RegistryMap[TabButton].Properties.BackgroundColor3 = "MainColor"
+            TabFrame.Visible = true
+
             Tab:Resize()
         end
+        Tab.Show = Tab.ShowTab
 
-        TopBar.BorderColor3 = Tab.WarningBox.IsNormal == true and Color3.fromRGB(27, 42, 53) or Color3.fromRGB(248, 51, 51)
-        TopBarInner.BorderColor3 = Tab.WarningBox.IsNormal == true and Library.OutlineColor or Color3.fromRGB(0, 0, 0)
-        TopBarInner.BackgroundColor3 = Tab.WarningBox.IsNormal == true and Library.BackgroundColor or Color3.fromRGB(117, 22, 17)
-        TopBarHighlight.BackgroundColor3 = Tab.WarningBox.IsNormal == true and Library.AccentColor or Color3.fromRGB(255, 75, 75)
+        function Tab:HideTab()
+            Blocker.BackgroundTransparency = 1
+            TabButton.BackgroundColor3 = Library.BackgroundColor
+            Library.RegistryMap[TabButton].Properties.BackgroundColor3 = "BackgroundColor"
+            TabFrame.Visible = false
+        end
+        Tab.Hide = Tab.HideTab
 
-        TopBarLabel.TextColor3 = Tab.WarningBox.IsNormal == true and Library.FontColor or Color3.fromRGB(255, 55, 55)
-        TopBarLabelStroke.Color = Tab.WarningBox.IsNormal == true and Library.Black or Color3.fromRGB(174, 3, 3)
-
-        if not Library.RegistryMap[TopBarInner] then Library:AddToRegistry(TopBarInner, {}) end
-        if not Library.RegistryMap[TopBarHighlight] then Library:AddToRegistry(TopBarHighlight, {}) end
-        if not Library.RegistryMap[TopBarLabel] then Library:AddToRegistry(TopBarLabel, {}) end
-        if not Library.RegistryMap[TopBarLabelStroke] then Library:AddToRegistry(TopBarLabelStroke, {}) end
-
-        Library.RegistryMap[TopBarInner].Properties.BorderColor3 = Tab.WarningBox.IsNormal == true and "OutlineColor" or nil
-        Library.RegistryMap[TopBarInner].Properties.BackgroundColor3 = Tab.WarningBox.IsNormal == true and "BackgroundColor" or nil
-        Library.RegistryMap[TopBarHighlight].Properties.BackgroundColor3 = Tab.WarningBox.IsNormal == true and "AccentColor" or nil
-        Library.RegistryMap[TopBarLabel].Properties.TextColor3 = Tab.WarningBox.IsNormal == true and "FontColor" or nil
-        Library.RegistryMap[TopBarLabelStroke].Properties.Color = Tab.WarningBox.IsNormal == true and "Black" or nil
-    end
-
-    function Tab:ShowTab()
-        Library.ActiveTab = Name
-        for _, OtherTab in next, Window.Tabs do
-            OtherTab:HideTab()
+        function Tab:SetLayoutOrder(Position)
+            TabButton.LayoutOrder = Position
+            TabListLayout:ApplyLayout()
         end
 
-        Blocker.BackgroundTransparency = 0
-        TabButton.BackgroundColor3 = Library.MainColor
-        Library.RegistryMap[TabButton].Properties.BackgroundColor3 = "MainColor"
-        TabFrame.Visible = true
-        Tab.IsVisible = true
-
-        Tab:_FireVisibilityChanged()
-        Tab:Resize()
-    end
-    Tab.Show = Tab.ShowTab
-
-    function Tab:HideTab()
-        Blocker.BackgroundTransparency = 1
-        TabButton.BackgroundColor3 = Library.BackgroundColor
-        Library.RegistryMap[TabButton].Properties.BackgroundColor3 = "BackgroundColor"
-        TabFrame.Visible = false
-        Tab.IsVisible = false
-
-        Tab:_FireVisibilityChanged()
-    end
-    Tab.Hide = Tab.HideTab
-
-    function Tab:SetLayoutOrder(Position)
-        TabButton.LayoutOrder = Position
-        TabListLayout:ApplyLayout()
-    end
-
-    function Tab:GetSides()
-        return { Left = LeftSide, Right = RightSide }
-    end
-
-    function Tab:SetName(NewName)
-        if typeof(NewName) == "string" then
-            Tab.Name = NewName
-            local NewWidth = Library:GetTextBounds(Tab.Name, Library.Font, 16)
-            TabButton.Size = UDim2.new(0, NewWidth + 12, 0.85, 0)
-            TabButtonLabel.Text = Tab.Name
+        function Tab:GetSides()
+            return { ["Left"] = LeftSide, ["Right"] = RightSide }
         end
-    end
 
-    TabButton.InputBegan:Connect(function(Input)
-        if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
+        function Tab:SetName(Name)
+            if typeof(Name) == "string" then
+                Tab.Name = Name
+
+                local TabButtonWidth = Library:GetTextBounds(Tab.Name, Library.Font, 16)
+
+                TabButton.Size = UDim2.new(0, TabButtonWidth + 8 + 4, 0.85, 0)
+                TabButtonLabel.Text = Tab.Name
+            end
+        end
+
+        function Tab:AddGroupbox(Info)
+            local Groupbox = {
+                Elements = {};
+                Side = Info.Side;
+                Tab = Tab;
+                TableType = "Groupbox";
+            }
+
+            local BoxOuter = Library:Create("Frame", {
+                BackgroundColor3 = Library.BackgroundColor;
+                BorderColor3 = Library.OutlineColor;
+                BorderMode = Enum.BorderMode.Inset;
+                Size = UDim2.new(1, 0, 0, 507 + 2);
+                ZIndex = 2;
+                Parent = Info.Side == 1 and LeftSide or RightSide;
+            })
+
+            Library:AddToRegistry(BoxOuter, {
+                BackgroundColor3 = "BackgroundColor";
+                BorderColor3 = "OutlineColor";
+            })
+
+            local BoxInner = Library:Create("Frame", {
+                BackgroundColor3 = Library.BackgroundColor;
+                BorderColor3 = Color3.new(0, 0, 0);
+                -- BorderMode = Enum.BorderMode.Inset;
+                Size = UDim2.new(1, -2, 1, -2);
+                Position = UDim2.new(0, 1, 0, 1);
+                ZIndex = 4;
+                Parent = BoxOuter;
+            })
+
+            Library:AddToRegistry(BoxInner, {
+                BackgroundColor3 = "BackgroundColor";
+            })
+
+            local Highlight = Library:Create("Frame", {
+                BackgroundColor3 = Library.AccentColor;
+                BorderSizePixel = 0;
+                Size = UDim2.new(1, 0, 0, 2);
+                ZIndex = 5;
+                Parent = BoxInner;
+            })
+
+            Library:AddToRegistry(Highlight, {
+                BackgroundColor3 = "AccentColor";
+            })
+
+            -- local GroupboxLabel = 
+            Library:CreateLabel({
+                Size = UDim2.new(1, 0, 0, 18);
+                Position = UDim2.new(0, 4, 0, 2);
+                TextSize = 14;
+                Text = Info.Name;
+                TextXAlignment = Enum.TextXAlignment.Center;
+                ZIndex = 5;
+                Parent = BoxInner;
+            })
+
+            local Container = Library:Create("Frame", {
+                BackgroundTransparency = 1;
+                Position = UDim2.new(0, 4, 0, 20);
+                Size = UDim2.new(1, -4, 1, -20);
+                ZIndex = 1;
+                Parent = BoxInner;
+            })
+
+            Library:Create("UIListLayout", {
+                FillDirection = Enum.FillDirection.Vertical;
+                SortOrder = Enum.SortOrder.LayoutOrder;
+                Parent = Container;
+            })
+
+            function Groupbox:Resize()
+                local Size = 0
+
+                for _, Element in next, Groupbox.Container:GetChildren() do
+                    if (not Element:IsA("UIListLayout")) and Element.Visible then
+                        Size = Size + Element.Size.Y.Offset
+                    end
+                end
+
+                BoxOuter.Size = UDim2.new(1, 0, 0, (20 * DPIScale + Size) + 2 + 2)
+            end
+
+            Groupbox.Container = Container
+            setmetatable(Groupbox, BaseGroupbox)
+
+            Groupbox:AddBlank(3)
+            Groupbox:Resize()
+
+            Tab.Groupboxes[Info.Name] = Groupbox
+
+            return Groupbox
+        end
+
+        function Tab:AddLeftGroupbox(Name)
+            return Tab:AddGroupbox({ Side = 1; Name = Name; })
+        end
+
+        function Tab:AddRightGroupbox(Name)
+            return Tab:AddGroupbox({ Side = 2; Name = Name; })
+        end
+
+        function Tab:AddTabbox(Info)
+            local Tabbox = {
+                Tabs = {};
+            }
+
+            local BoxOuter = Library:Create("Frame", {
+                BackgroundColor3 = Library.BackgroundColor;
+                BorderColor3 = Library.OutlineColor;
+                BorderMode = Enum.BorderMode.Inset;
+                Size = UDim2.new(1, 0, 0, 0);
+                ZIndex = 2;
+                Parent = Info.Side == 1 and LeftSide or RightSide;
+            })
+
+            Library:AddToRegistry(BoxOuter, {
+                BackgroundColor3 = "BackgroundColor";
+                BorderColor3 = "OutlineColor";
+            })
+
+            local BoxInner = Library:Create("Frame", {
+                BackgroundColor3 = Library.BackgroundColor;
+                BorderColor3 = Color3.new(0, 0, 0);
+                -- BorderMode = Enum.BorderMode.Inset;
+                Size = UDim2.new(1, -2, 1, -2);
+                Position = UDim2.new(0, 1, 0, 1);
+                ZIndex = 4;
+                Parent = BoxOuter;
+            })
+
+            Library:AddToRegistry(BoxInner, {
+                BackgroundColor3 = "BackgroundColor";
+            })
+
+            local Highlight = Library:Create("Frame", {
+                BackgroundColor3 = Library.AccentColor;
+                BorderSizePixel = 0;
+                Size = UDim2.new(1, 0, 0, 2);
+                ZIndex = 10;
+                Parent = BoxInner;
+            })
+
+            Library:AddToRegistry(Highlight, {
+                BackgroundColor3 = "AccentColor";
+            })
+
+            local TabboxButtons = Library:Create("Frame", {
+                BackgroundTransparency = 1;
+                Position = UDim2.new(0, 0, 0, 1);
+                Size = UDim2.new(1, 0, 0, 18);
+                ZIndex = 5;
+                Parent = BoxInner;
+            })
+
+            Library:Create("UIListLayout", {
+                FillDirection = Enum.FillDirection.Horizontal;
+                HorizontalAlignment = Enum.HorizontalAlignment.Left;
+                SortOrder = Enum.SortOrder.LayoutOrder;
+                Parent = TabboxButtons;
+            })
+
+            function Tabbox:AddTab(Name)
+                local Tab = {
+                    Elements = {};
+                    Container = nil;
+                    TableType = "TabboxTab";
+                }
+
+                local Button = Library:Create("Frame", {
+                    BackgroundColor3 = Library.MainColor;
+                    BorderColor3 = Color3.new(0, 0, 0);
+                    Size = UDim2.new(0.5, 0, 1, 0);
+                    ZIndex = 6;
+                    Parent = TabboxButtons;
+                })
+
+                Library:AddToRegistry(Button, {
+                    BackgroundColor3 = "MainColor";
+                })
+
+                -- local ButtonLabel = 
+                Library:CreateLabel({
+                    Size = UDim2.new(1, 0, 1, 0);
+                    TextSize = 14;
+                    Text = Name;
+                    TextXAlignment = Enum.TextXAlignment.Center;
+                    ZIndex = 7;
+                    Parent = Button;
+                    RichText = true;
+                })
+
+                local Block = Library:Create("Frame", {
+                    BackgroundColor3 = Library.BackgroundColor;
+                    BorderSizePixel = 0;
+                    Position = UDim2.new(0, 0, 1, 0);
+                    Size = UDim2.new(1, 0, 0, 1);
+                    Visible = false;
+                    ZIndex = 9;
+                    Parent = Button;
+                })
+
+                Library:AddToRegistry(Block, {
+                    BackgroundColor3 = "BackgroundColor";
+                })
+
+                local Container = Library:Create("Frame", {
+                    BackgroundTransparency = 1;
+                    Position = UDim2.new(0, 4, 0, 20);
+                    Size = UDim2.new(1, -4, 1, -20);
+                    ZIndex = 1;
+                    Visible = false;
+                    Parent = BoxInner;
+                })
+
+                Library:Create("UIListLayout", {
+                    FillDirection = Enum.FillDirection.Vertical;
+                    SortOrder = Enum.SortOrder.LayoutOrder;
+                    Parent = Container;
+                })
+
+                function Tab:Show()
+                    for _, Tab in next, Tabbox.Tabs do
+                        Tab:Hide()
+                    end
+
+                    Container.Visible = true
+                    Block.Visible = true
+
+                    Button.BackgroundColor3 = Library.BackgroundColor
+                    Library.RegistryMap[Button].Properties.BackgroundColor3 = "BackgroundColor"
+
+                    Tab:Resize()
+                end
+
+                function Tab:Hide()
+                    Container.Visible = false
+                    Block.Visible = false
+
+                    Button.BackgroundColor3 = Library.MainColor
+                    Library.RegistryMap[Button].Properties.BackgroundColor3 = "MainColor"
+                end
+
+                function Tab:Resize()
+                    local TabCount = 0
+
+                    for _, Tab in next, Tabbox.Tabs do
+                        TabCount = TabCount + 1
+                    end
+
+                    for _, Button in next, TabboxButtons:GetChildren() do
+                        if not Button:IsA("UIListLayout") then
+                            Button.Size = UDim2.new(1 / TabCount, 0, 1, 0)
+                        end
+                    end
+
+                    if (not Container.Visible) then
+                        return
+                    end
+
+                    local Size = 0
+
+                    for _, Element in next, Tab.Container:GetChildren() do
+                        if (not Element:IsA("UIListLayout")) and Element.Visible then
+                            Size = Size + Element.Size.Y.Offset
+                        end
+                    end
+
+                    BoxOuter.Size = UDim2.new(1, 0, 0, (20 * DPIScale + Size) + 2 + 2)
+                end
+
+                Button.InputBegan:Connect(function(Input)
+                    if (Input.UserInputType == Enum.UserInputType.MouseButton1 and not Library:MouseIsOverOpenedFrame()) or Input.UserInputType == Enum.UserInputType.Touch then
+                        Tab:Show()
+                        Tab:Resize()
+                    end
+                end)
+
+                Tab.Container = Container
+                Tabbox.Tabs[Name] = Tab
+
+                setmetatable(Tab, BaseGroupbox)
+
+                Tab:AddBlank(3)
+                Tab:Resize()
+
+                -- Show first tab (number is 2 cus of the UIListLayout that also sits in that instance)
+                if #TabboxButtons:GetChildren() == 2 then
+                    Tab:Show()
+                end
+
+                return Tab
+            end
+
+            Tab.Tabboxes[Info.Name or ""] = Tabbox
+
+            return Tabbox
+        end
+
+        function Tab:AddLeftTabbox(Name)
+            return Tab:AddTabbox({ Name = Name, Side = 1; })
+        end
+
+        function Tab:AddRightTabbox(Name)
+            return Tab:AddTabbox({ Name = Name, Side = 2; })
+        end
+
+        TabButton.InputBegan:Connect(function(Input)
+            if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
+                Tab:ShowTab()
+            end
+        end)
+
+        TopBar:GetPropertyChangedSignal("Visible"):Connect(function()
+            Tab:Resize()
+        end)
+
+        -- This was the first tab added, so we show it by default.
+        Library.TotalTabs = Library.TotalTabs + 1
+        if Library.TotalTabs == 1 then
             Tab:ShowTab()
         end
-    end)
 
-    TopBar:GetPropertyChangedSignal("Visible"):Connect(function()
-        Tab:Resize()
-    end)
-
-    Library.TotalTabs = Library.TotalTabs + 1
-    if Library.TotalTabs == 1 then
-        Tab:ShowTab()
+        Window.Tabs[Name] = Tab
+        return Tab
     end
-
-    Window.Tabs[Name] = Tab
-    return Tab
-end
 
 	local TransparencyCache = {}
 	local Toggled = false
