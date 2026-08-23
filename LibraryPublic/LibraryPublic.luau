@@ -6873,10 +6873,12 @@ function Library:CreateWindow(...)
 		Parent = Outer;
 	})
 
+--[[
 	local uicorner = Library:Create("UICorner", {
 		CornerRadius = UDim.new(0.01, 0);
 		Parent = Inner;
-	})
+	}) 
+]]--
 
 	Library:AddToRegistry(Inner, {
 		BackgroundColor3 = "MainColor";
